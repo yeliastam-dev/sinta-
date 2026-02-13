@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>For Sinta</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Georgia, serif;
+            background: linear-gradient(135deg, #ffe6ec 0%, #ffd0e0 100%);
+            text-align: center;
+            cursor: crosshair;
+            overflow: hidden;
+            position: relative;
+            color: #333;
+        }
+
+        .page {
+            display: none;
+            opacity: 0;
+            padding: 60px 20px;
+            min-height: 100vh;
+            transition: opacity 0.8s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .page.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        h1, p {
+            max-width: 700px;
+            margin: 20px auto;
+            line-height: 1.6;
+            z-index: 2;
+        }
+
+        button {
+            padding: 14px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #ff4d6d, #ff85b3);
+            color: white;
+            cursor: pointer;
+            margin: 15px;
+            transition: 0.4s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        #gameArea {
+            position: relative;
+            height: 400px;
+            width: 90%;
+            max-width: 600px;
+            background: radial-gradient(circle at center, #ffe6ec, #ffd0e0);
+            box-shadow: 0 0 20px #ffb0c0 inset;
+            overflow: hidden;
+            margin-top: 30px;
+            border-radius: 20px;
+            z-index: 2;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 40px;
+            cursor: pointer;
+            user-select: none;
+            transition: top 0.5s ease, left 0.5s ease;
+            z-index: 2;
+        }
+
+        .flash {
+            animation: pop 0.5s forwards;
+            color: #ff1c5f;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(2); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        #cry {
+            display: none;
+            font-size: 60px;
+            margin-top: 20px;
+            color: #ff3366;
+            z-index: 2;
+        }
+
+        /* Floating background hearts */
+        @keyframes float {
+            0%   { transform: scale(1) translate(0,0); opacity: 0; }
+            20%  { transform: scale(1.1) translate(-2px,2px); opacity: 1; }
+            50%  { transform: scale(0.9) translate(2px,-2px); opacity: 1; }
+            75%  { transform: scale(1.05) translate(-1px,1px); opacity: 1; }
+            100% { transform: scale(1) translate(0,0); opacity: 0; }
+        }
+
+        .background-heart {
+            position: fixed;
+            pointer-events: none; /* does not block clicks */
+            z-index: 0;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Exploding hearts */
+        .exploding-heart {
+            position: absolute;
+            pointer-events: none;
+            z-index: 0;
+            color: #8000ff;
+        }
+    </style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page active">
+    <img src="https://i.imgur.com/9Qh6K5B.png" width="220">
+    <h1>Hi Sinta</h1>
+    <button onclick="nextPage(2)">Hello</button>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="page">
+    <h1>Shoot one heart to continue</h1>
+    <div id="gameArea"></div>
+</div>
+
+<!-- PAGE 3 -->
+<div id="page3" class="page">
+    <p>
+        Loving you is not just a feeling — it is a privilege.
+        In a world that constantly changes, you remain my certainty.
+        Your presence brings calm to my chaos and purpose to my day.
+        I admire not only who you are, but how you choose to be kind, patient, and sincere.
+        If I had to choose again, in every lifetime, it would still be you.
+    </p>
+    <button onclick="nextPage(4)">Next</button>
+</div>
+
+<!-- PAGE 4 -->
+<div id="page4" class="page">
+    <h1>It Might Be You — Stephen Bishop</h1>
+    <iframe style="border-radius:12px"
+        src="https://open.spotify.com/embed/track/2wBblZ0wyRVjSVKQrNwSFx"
+        width="300"
+        height="380"
+        frameBorder="0"
+        allowfullscreen=""
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
+    </iframe>
+    <p id="songMessage" style="margin-top:20px; font-size:18px; display:none;">
+        This song reminds me of us, Sinta. Every moment with you feels like it might be the perfect one.
+    </p>
+    <button onclick="showSongMessageAndNext()">Next</button>
+</div>
+
+<!-- PAGE 5 -->
+<div id="page5" class="page">
+    <h1>I don't play games with hearts — except this one.</h1>
+    <button onclick="nextPage(6)">Next</button>
+</div>
+
+<!-- PAGE 6 -->
+<div id="page6" class="page">
+    <h1>Will you be my Valentine?</h1>
+    <div id="cry">:(</div>
+    <button id="yesBtn" onclick="yesAnswer()">Yes</button>
+    <button id="noBtn" onclick="noAnswer()">No</button>
+</div>
+
+<script>
+window.onload = function() {
+    // Page navigation
+    function nextPage(pageNumber) {
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.getElementById("page" + pageNumber).classList.add("active");
+    }
+    window.nextPage = nextPage;
+
+    // Background hearts
+    const totalHearts = 25;
+    const heartColors = ["#ff4d6d","#ff85b3","#ff3366","#ff99aa","#ff1c5f"];
+    for (let i = 0; i < totalHearts; i++) {
+        const heart = document.createElement("div");
+        heart.className = "background-heart";
+        heart.innerHTML = "❤";
+        heart.style.color = heartColors[Math.floor(Math.random()*heartColors.length)];
+        heart.style.fontSize = `${16 + Math.random()*22}px`;
+        heart.style.left = `${Math.random()*window.innerWidth}px`;
+        heart.style.top = `${Math.random()*window.innerHeight}px`;
+        heart.style.animationDuration = `${4 + Math.random()*4}s`;
+        heart.style.animationDelay = `${Math.random()*5}s`;
+        document.body.appendChild(heart);
+    }
+
+    // Gun game
+    const gameArea = document.getElementById("gameArea");
+    const hearts = [];
+    for(let i=0;i<4;i++){
+        const heart=document.createElement("div");
+        heart.className="heart";
+        heart.innerHTML="❤";
+        heart.style.top=Math.random()*340+"px";
+        heart.style.left=Math.random()*(window.innerWidth-100)+"px";
+        heart.onclick=function(){heart.classList.add("flash"); setTimeout(()=>nextPage(3),300);}
+        gameArea.appendChild(heart);
+        hearts.push(heart);
+    }
+    setInterval(()=>{hearts.forEach(h=>{h.style.top=Math.random()*340+"px"; h.style.left=Math.random()*(window.innerWidth-100)+"px";})},1000);
+
+    // Song message
+    window.showSongMessageAndNext=function(){document.getElementById("songMessage").style.display="block"; setTimeout(()=>nextPage(5),7000);}
+
+    // Final question
+    let noClicks=0;
+    window.noAnswer=function(){
+        noClicks++;
+        document.getElementById("cry").style.display="block";
+        const noBtn=document.getElementById("noBtn");
+        const yesBtn=document.getElementById("yesBtn");
+        if(noClicks>=6){
+            noBtn.style.position="absolute";
+            noBtn.style.top=Math.random()*(window.innerHeight-100)+"px";
+            noBtn.style.left=Math.random()*(window.innerWidth-150)+"px";
+        } else {
+            yesBtn.style.fontSize=(parseInt(window.getComputedStyle(yesBtn).fontSize)+4)+"px";
+        }
+    }
+
+    // YES button: exploding purple hearts
+    window.yesAnswer=function(){
+        document.body.innerHTML=`<h1 style="color:#ff3366; text-align:center; margin-top:100px;">I love you so much, Sinta.<br>Thank you.</h1>`;
+        const numHearts=100;
+        for(let i=0;i<numHearts;i++){
+            const heart=document.createElement("div");
+            heart.className="exploding-heart";
+            heart.innerHTML="❤";
+            heart.style.fontSize=`${10 + Math.random()*20}px`;
+            heart.style.left=`${window.innerWidth/2}px`;
+            heart.style.top=`${window.innerHeight/2}px`;
+            document.body.appendChild(heart);
+
+            const angle=Math.random()*2*Math.PI;
+            const distance=200 + Math.random()*200;
+            const x=Math.cos(angle)*distance;
+            const y=Math.sin(angle)*distance;
+            heart.style.transition=`transform ${1.5 + Math.random()}s ease-out, opacity 2s ease-out`;
+            setTimeout(()=>{
+                heart.style.transform=`translate(${x}px,${y}px) rotate(${Math.random()*360}deg)`;
+                heart.style.opacity=0;
+            },50);
+        }
+    }
+}
+</script>
+
+</body>
+</html>
